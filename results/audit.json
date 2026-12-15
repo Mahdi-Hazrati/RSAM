@@ -1,0 +1,18 @@
+{
+  "bench": {
+    "ciphertexts": 9000,
+    "wire_sha256_batches": 45,
+    "generated_key_pairs": 30,
+    "greedy_walsh_pairs": 3000,
+    "numerators_verified": 9000,
+    "log_summaries": 9
+  },
+  "screen": {
+    "ciphertexts": 9000,
+    "wire_sha256_batches": 45,
+    "generated_key_pairs": 30,
+    "greedy_walsh_pairs": 3000,
+    "numerators_verified": 9000,
+    "log_summaries": 9
+  }
+}

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSAM | LWE Encryption Research, Key Demo &amp; Benchmark</title>
+<meta name="description" content="Try RSAM key generation and benchmark rounded LWE encryption in your browser. Read Mahdi Hazrati’s paper, explore the math and reproduce the research data.">
+<meta name="author" content="Mahdi Hazrati">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#080914">
+<link rel="canonical" href="https://mahdi.is-a.dev/RSAM/">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="alternate" type="application/pdf" title="RSAM research paper" href="https://mahdi.is-a.dev/RSAM/RSAM-v0.2.pdf">
+<link rel="sitemap" type="application/xml" href="https://mahdi.is-a.dev/RSAM/sitemap.xml">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="lab.css">
+<meta name="citation_title" content="RSAM: Antipodal residue steering for rounded public-key encryption">
+<meta name="citation_author" content="Hazrati, Mahdi">
+<meta name="citation_publication_date" content="2026/12/14">
+<meta name="citation_pdf_url" content="https://mahdi.is-a.dev/RSAM/RSAM-v0.2.pdf">
+<meta name="citation_abstract_html_url" content="https://mahdi.is-a.dev/RSAM/">
+<meta name="citation_language" content="en">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RSAM: Antipodal residue steering for rounded public-key encryption">
+<meta property="og:description" content="Try RSAM key generation and benchmark rounded LWE encryption in your browser. Read Mahdi Hazrati’s paper, explore the math and reproduce the research data.">
+<meta property="og:site_name" content="RSAM · Mahdi Hazrati">
+<meta property="og:url" content="https://mahdi.is-a.dev/RSAM/">
+<meta property="og:image" content="https://mahdi.is-a.dev/RSAM/rsam-social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RSAM by Mahdi Hazrati. Two opposite residues on a dial around a luminous surface.">
+<meta property="article:author" content="https://mahdi.is-a.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RSAM: Antipodal residue steering for rounded public-key encryption">
+<meta name="twitter:description" content="Try RSAM key generation and benchmark rounded LWE encryption in your browser. Read Mahdi Hazrati’s paper, explore the math and reproduce the research data.">
+<meta name="twitter:image" content="https://mahdi.is-a.dev/RSAM/rsam-social.png">
+<meta name="twitter:image:alt" content="RSAM research draft on rounded public-key encryption">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://mahdi.is-a.dev/RSAM/#page","url":"https://mahdi.is-a.dev/RSAM/","name":"RSAM: Antipodal residue steering for rounded public-key encryption","description":"Try RSAM key generation and benchmark rounded LWE encryption in your browser. Read Mahdi Hazrati’s paper, explore the math and reproduce the research data.","mainEntity":{"@id":"https://mahdi.is-a.dev/RSAM/#paper"},"inLanguage":"en","dateModified":"2026-12-15","mentions":[{"@id":"https://mahdi.is-a.dev/RSAM/#browser-app"}]},{"@type":"Person","@id":"https://mahdi.is-a.dev/RSAM/#author","name":"Mahdi Hazrati","url":"https://mahdi.is-a.dev/","sameAs":["https://github.com/Mahdi-Hazrati"]},{"@type":"ScholarlyArticle","@id":"https://mahdi.is-a.dev/RSAM/#paper","name":"RSAM: Antipodal residue steering for rounded public-key encryption","headline":"RSAM: Antipodal residue steering for rounded public-key encryption","mainEntityOfPage":{"@id":"https://mahdi.is-a.dev/RSAM/#page"},"url":"https://mahdi.is-a.dev/RSAM/","author":{"@id":"https://mahdi.is-a.dev/RSAM/#author"},"image":["https://mahdi.is-a.dev/RSAM/rsam-social.png"],"description":"Try RSAM key generation and benchmark rounded LWE encryption in your browser. Read Mahdi Hazrati’s paper, explore the math and reproduce the research data.","abstract":"Rounding shortens lattice ciphertexts but adds an error term to decryption. We ask whether an encryptor can inspect low bits of the public matrix and choose a better representative of each random input without losing the statistical argument for hiding messages. We give a construction over powers of two in which a binary choice shifts selected residues by half a period. A greedy rule bounds the joint cost of the control coefficients and rounding residues by (d + s)b/4 for every input, where d is the ciphertext dimension, s the number of controls and b the rounding step. We prove an exact second-moment identity for translations by the message subgroup. This gives a conditional chosen-plaintext bound from ordinary decisional learning with errors.\n\nA key screen makes a stronger comparison possible. At fixed ciphertext width, the steered construction reduces packed public-key size by 12.3–16.0% across three test dimensions under the stated certificates. At the largest point the greedy implementation took 3.5% longer per encryption and decryption pair by median time. The results leave concrete security unresolved. The scheme is malleable and unsuitable for deployment.","dateCreated":"2026-12-14","datePublished":"2026-12-14","version":"0.2","inLanguage":"en","isAccessibleForFree":true,"creativeWorkStatus":"Research draft","keywords":["Learning with errors","Lattice-based cryptography","Post-quantum cryptography research","Public-key encryption","Ciphertext rounding","Antipodal residue steering"],"encoding":{"@type":"MediaObject","encodingFormat":"application/pdf","contentUrl":"https://mahdi.is-a.dev/RSAM/RSAM-v0.2.pdf"},"hasPart":{"@id":"https://mahdi.is-a.dev/RSAM/#code"}},{"@type":"SoftwareSourceCode","@id":"https://mahdi.is-a.dev/RSAM/#code","name":"RSAM reproducibility package","isPartOf":{"@id":"https://mahdi.is-a.dev/RSAM/#paper"},"codeRepository":"https://github.com/Mahdi-Hazrati/RSAM","programmingLanguage":["Python","C++","JavaScript"],"version":"0.2","author":{"@id":"https://mahdi.is-a.dev/RSAM/#author"},"url":"https://github.com/Mahdi-Hazrati/RSAM"},{"@type":"WebApplication","@id":"https://mahdi.is-a.dev/RSAM/#browser-app","url":"https://mahdi.is-a.dev/RSAM/#lab","name":"RSAM browser lab","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript, Web Workers and browser randomness","isAccessibleForFree":true,"description":"Local experiments with synthetic keys, ciphertext verification and batch timing for the RSAM 0.2 research profiles.","isPartOf":{"@id":"https://mahdi.is-a.dev/RSAM/#page"}}]}</script>
+<script defer src="site.js"></script>
+<script defer src="rsam-core.js"></script>
+<script defer src="rsam-worker.js"></script>
+<script defer src="lab.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#paper">Skip to abstract</a>
+<div class="dark">
+<header class="wrap"><a class="brand" href="#top" aria-label="RSAM home"><img width="31" height="31" src="mark.svg" alt="">RSAM</a>
+<nav id="menu" aria-label="Sections"><a href="#lab" class="liveLink">Live lab</a><a href="#paper">Paper</a><a href="#method">Method</a><a href="#results">Results</a><a href="#code">Code</a><a href="#cite">Cite</a></nav>
+<a class="repo" href="https://github.com/Mahdi-Hazrati/RSAM"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.8-.25.8-.56v-2.22c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.73 1.26 3.4.96.11-.75.41-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.74 0-1.28.45-2.32 1.19-3.14-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.18 1.19a11 11 0 0 1 5.79 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.19 3.14c0 4.46-2.72 5.44-5.31 5.73.42.37.79 1.07.79 2.16v3.25c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg>GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<button id="menuButton" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation" hidden><span></span><span></span></button>
+</header>
+</div>
+<main>
+<div class="dark mast">
+<div class="wrap hero">
+<div class="intro">
+<p class="label kicker"><i></i> Cryptography <b>/</b> Research draft 0.2</p>
+<h1><strong>RSAM</strong><span>Antipodal residue steering for<br class="deskBreak"> rounded public-key encryption</span></h1>
+<p class="author"><a href="https://mahdi.is-a.dev/" rel="author">Mahdi Hazrati</a><span></span><time datetime="2026-12-14">14 December 2026</time></p>
+<div class="actions"><a class="button primary" href="#lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg> Open live lab</a><a class="button secondary" href="RSAM-v0.2.pdf" target="_blank" rel="noopener">Read paper <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+</div>
+<figure class="orbital">
+<div class="dial" aria-hidden="true">
+<img src="surface.webp" class="art" alt="" width="1456" height="1456" fetchpriority="high"><img src="orbit.svg" class="tickmarks" alt="" width="520" height="520">
+<div class="ring"><span style="--slot:0">0</span><span style="--slot:1">1</span><span style="--slot:2">2</span><span style="--slot:3">3</span><span style="--slot:4">4</span><span style="--slot:5">5</span><span style="--slot:6">6</span><span style="--slot:7">7</span><div id="pointer"></div></div>
+</div>
+<figcaption>
+<button type="button" class="step" data-shift="-1" aria-label="Previous residue" hidden>←</button>
+<output id="pair" aria-live="polite">z = 1 <b>↔</b> z′ = 5</output>
+<button type="button" class="step" data-shift="1" aria-label="Next residue" hidden>→</button>
+</figcaption>
+</figure>
+</div>
+</div>
+<section id="lab" aria-labelledby="lab-heading" class="dark lab-section">
+<div class="wrap">
+<div class="labTitle" id="benchmark"><div><p class="label lab-label"><i></i> Interactive demo</p><h2 id="lab-heading">Browser lab</h2></div>
+<p class="scopeNote">Research keys only. Keep real secrets out of this demo.<br> Keys and measurements stay on your device.</p></div>
+<noscript><style>.workbench{display:none}</style><p>Enable JavaScript for the demo. You can also use the <a href="RSAM-v0.2-Research.zip">Python research package</a> offline.</p></noscript>
+<div class="workbench" id="workbench">
+<div class="toolsHead">
+<div class="modes" role="group" aria-label="Lab mode">
+<button type="button" id="keysTab" aria-pressed="true" aria-controls="keysPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="16.5" r="4.5"/><path d="m11 13 10-10m-3 3 3 3m-7 1 3 3"/></svg> Key generator</button>
+<button type="button" id="benchTab" aria-pressed="false" aria-controls="benchPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg> Benchmark</button>
+</div>
+<span id="workerStatus" class="workerStatus" role="status">Starting lab</span>
+</div>
+<div class="desk">
+<form id="settings">
+<fieldset id="parameters">
+<legend class="sr-only">RSAM parameters</legend>
+<div><span id="dimLabel" class="setting">Dimension <small>d</small></span>
+<div class="seg" role="group" aria-labelledby="dimLabel"><button type="button" data-size="128" aria-pressed="true">128</button><button type="button" data-size="256" aria-pressed="false">256</button><button type="button" data-size="512" aria-pressed="false">512</button></div></div>
+<div><label class="setting" for="study">Certificate</label>
+<select id="study"><option value="screened">Key screening</option><option value="uniform">Uniform bound</option></select></div>
+<div><label for="selector" class="setting">Selector</label><select id="selector"><option value="greedy">Greedy steering</option><option value="walsh">Exact Walsh</option><option value="plain">Plain rounding</option></select></div>
+<div id="benchOptions" hidden><label class="setting" for="runs">Batches per key</label>
+<select id="runs"><option value="5">5 · Quick</option><option value="12">12 · Standard</option><option value="24">24 · Extended</option></select>
+<label class="checkbox"><input type="checkbox" checked id="allModes">Compare all selectors</label></div>
+</fieldset>
+<div class="noteZone"><p id="paramNote"></p><p id="expiry">Changing the profile clears the key pair.</p></div>
+</form>
+<div class="stage">
+<div id="keysPanel">
+<div class="dataHead"><h3>Key pair</h3><span class="micro" id="keyStatus">No keys yet</span></div>
+<div class="estimates">
+<div>Public key<strong id="pkSize">61,952 B</strong></div><div>Private key<strong id="skSize">4,096 B</strong></div><div>Ciphertext<strong id="ctSize">144 B</strong></div>
+</div>
+<div class="primaryActions"><button type="button" id="generate" class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="16.5" r="4.5"/><path d="m11 13 10-10m-3 3 3 3m-7 1 3 3"/></svg> <span>Generate keys</span></button><button type="button" class="subButton" id="clear" disabled>Clear</button><span id="generation" class="micro"></span></div>
+<p class="helper" id="empty">Generate a fresh key pair and verify a random message in one step. The sizes above use the paper’s packed public key and one signed byte per secret coefficient.</p>
+<div id="keyOutput" hidden>
+<p id="certificate" class="micro"></p>
+<div class="material"><div class="keyHead"><span id="fingerLabel">Public key · SHA-256</span><button type="button" id="publicDownload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Public .bin</button></div><code id="fingerprint"></code></div>
+<div class="material"><div class="keyHead"><span>Private key · first 32 bytes</span><button type="button" id="reveal" aria-pressed="false">Reveal</button></div>
+<code id="secret" class="secret"></code>
+<div id="secretTools" hidden><p>For disposable test keys only. The file is unencrypted.</p><button id="privateDownload" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save demo private key</button></div></div>
+<div class="dataHead testHead"><h3>Round-trip test</h3><span id="match" role="status"></span></div>
+<label for="msg" class="miniLabel" id="msgLabel">Test message · hex</label>
+<div class="inputBar"><input id="msg" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="msgError"><button type="button" id="randomize" aria-label="Fill a random message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h2c6 0 8 14 14 14h2l-3-3m0 6 3-3M3 19h2c2 0 3-1 5-4m4-6c2-3 3-4 5-4h2l-3-3m0 6 3-3"/></svg> Random</button></div>
+<span id="msgError" role="alert"></span>
+<div class="primaryActions"><button type="button" class="button primary" id="roundTrip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg> Encrypt &amp; decrypt</button></div>
+<div id="trialResult">
+<div class="material"><div class="keyHead"><span>Recovered message</span></div><code id="recovered"></code></div>
+<div class="trialDetails"><span>Score <b id="score"></b></span><span>Flags <b id="flags"></b></span></div>
+<details class="cipher"><summary id="cipherSummary">Packed ciphertext</summary><code id="ciphertext"></code><button type="button" id="wireDownload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save ciphertext</button></details>
+</div>
+</div>
+</div>
+<div id="benchPanel" hidden>
+<div class="dataHead"><h3>Local benchmark</h3><span class="micro">JS · Web Worker</span></div>
+<p id="benchInfo" class="helper"></p>
+<div class="primaryActions"><button type="button" id="runBench" class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 13 8-13 8z" fill="currentColor"/></svg> <span>Run benchmark</span></button>
+<button id="stop" type="button" class="subButton" hidden>Stop</button></div>
+<div id="progressBox" hidden><progress id="progress" max="1" value="0" aria-label="Benchmark progress"></progress>
+<div class="progressCaption"><span id="phase"></span><span id="count"></span></div></div>
+<p id="benchMessage" role="status"></p>
+<div id="benchOutput" hidden>
+<div class="dataHead"><h3>Median pair time</h3><span class="micro">Lower is faster</span></div><div id="benchBars"></div>
+<div id="liveTable"></div>
+<div class="exportRow"><button class="subButton" type="button" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Export CSV</button><button class="subButton" type="button" id="json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Export JSON</button></div>
+<p class="helper">Exports contain the settings, verification counts and raw timings. Key material and messages are excluded.</p>
+</div>
+<details class="methodNote"><summary>How timing works</summary>
+<p>Each selector runs with three new keys. Greedy and Walsh share keys and input batches when compared. One warm-up batch per key is discarded. Every measured message is checked after decryption.</p>
+<p>Key generation includes sampling, key checks and mask setup. Encryption and decryption include packing and unpacking. Their timers exclude random input generation, result verification and worker startup.</p>
+<p>Pair statistics use per-batch means. Key generation uses three single observations. Browser timer resolution, power settings and load affect results. Zero readings mean the timer could not resolve the interval. Very small positive values are marked with a less-than sign. These values are separate from the <a href="#results">native C++ timings</a>.</p></details>
+</div>
+<div role="alert" id="labError" hidden></div>
+</div></div></div>
+<p class="labFooter">Dimensions are matrix sizes. They do not indicate security strength. <a href="#limits">Review the limitations <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p>
+</div></section>
+<section class="wrap row" id="paper">
+<aside><p class="label"><em>01</em> Paper</p><p class="hint">13 pages · English<br>Working manuscript</p><a class="line" href="RSAM-v0.2.pdf" download>Download PDF <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a></aside>
+<div class="content">
+<h2>Abstract</h2>
+<div class="abstract"><p>Rounding shortens lattice ciphertexts but adds an error term to decryption. We ask whether an encryptor can inspect low bits of the public matrix and choose a better representative of each random input without losing the statistical argument for hiding messages. We give a construction over powers of two in which a binary choice shifts selected residues by half a period. A greedy rule bounds the joint cost of the control coefficients and rounding residues by (d + s)b/4 for every input, where d is the ciphertext dimension, s the number of controls and b the rounding step. We prove an exact second-moment identity for translations by the message subgroup. This gives a conditional chosen-plaintext bound from ordinary decisional learning with errors.</p>
+<p>A key screen makes a stronger comparison possible. At fixed ciphertext width, the steered construction reduces packed public-key size by 12.3–16.0% across three test dimensions under the stated certificates. At the largest point the greedy implementation took 3.5% longer per encryption and decryption pair by median time. The results leave concrete security unresolved. The scheme is malleable and unsuitable for deployment.</p></div>
+<p class="warning" id="limits"><b>Research only.</b> This draft has not been independently reviewed. It gives no concrete post-quantum security level. Use synthetic data only.</p>
+</div>
+</section>
+<section class="wrap row" id="method">
+<aside><p class="label"><em>02</em> Method</p><p class="hint">Half-period shifts<br>Sections 3–5</p><a class="line" href="RSAM-v0.2.pdf#page=4">View proof <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside>
+<div class="content">
+<h2>How residue steering works</h2>
+<p>Rounding discards the low bits of every coordinate. Before dropping them, the sender can measure the distance to the nearest multiple of the rounding step. RSAM uses those bits to decide which coordinates to shift by half a period. The receiver needs no extra flags.</p>
+<figure class="lab">
+<div class="labtop"><span class="label">Try a residue</span><span class="label">Period b = 8</span></div>
+<div class="sum" aria-live="polite"><div><span class="label">Original</span><strong id="distanceA">1</strong></div><b>+</b><div><span class="label">Shifted</span><strong id="distanceB">3</strong></div><b>=</b><div><span class="label">Half period</span><strong>4</strong></div></div>
+<div class="bar" aria-hidden="true"><div id="fill"></div></div>
+<div class="controls" hidden><label for="residue">Residue <var>z</var></label>
+<input id="residue" min="0" max="7" step="1" value="1" type="range"><output id="current" for="residue">1</output></div>
+<figcaption id="explain">The nearest multiples of 8 are 1 step from residue 1 and 3 steps from residue 5.</figcaption>
+</figure>
+<p>For a period <var>b</var>, the two distances always sum to <var>b</var>/2. With coverage, the greedy selector keeps the combined cost of <var>s</var> control entries and <var>d</var> residues at or below <strong>(s + d)b/4</strong>. The exact Walsh selector minimizes the score at additional computational cost.</p>
+<details><summary>What does the security argument establish?</summary>
+<p>The draft bounds chosen-plaintext distinguishing advantage (IND-CPA) under a specific decisional learning with errors (LWE) assumption. The selector only sees the low matrix and the coins. In the uniform-key experiment the high matrix stays independent. Theorem 5 uses this independence to bound how a message shift changes the output distribution.</p>
+<p>The parameter 128 in the statistical target controls one term in the bound. The hardness of the underlying LWE instances remains unevaluated. A public shift predictably alters the decoded message, ruling out adaptive chosen-ciphertext security (IND-CCA) for this construction.</p>
+<a class="line" href="RSAM-v0.2.pdf#page=7">Read Theorems 5 and 6 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></a></details>
+<details><summary>How does RSAM relate to RSA?</summary><p>RSAM is the project name. M stands for Mahdi. The construction uses dense, unstructured LWE matrices and fresh keys. It has no RSA component, signature scheme or compatibility with RSA certificates.</p></details>
+</div></section>
+<section class="wrap row" id="results">
+<aside><p class="label"><em>03</em> Results</p><p class="hint">18,000 measured pairs<br>60 generated keys</p><a class="line" download href="summary.csv">Download CSV <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a></aside>
+<div class="content">
+<h2>Published measurements</h2>
+<p>At a common ciphertext width, screening keys and steering residues reduced packed public-key size by <strong>12.3–16.0%</strong> compared with screened plain rounding. The effect on runtime depended on the dimension.</p>
+<div class="table-wrap">
+<table><caption>Screened designs · Plain vs. greedy steering</caption>
+<thead><tr><th scope="col">Dimension</th><th scope="col">Plain key<br>bytes</th><th scope="col">Steered key<br>bytes</th><th scope="col">Key size<br>saved</th><th scope="col">Ciphertext<br>bytes</th></tr></thead>
+<tbody>
+<tr><th scope="row">128</th><td>73,728</td><td>61,952</td><td>15.97%</td><td>144</td></tr>
+<tr><th scope="row">256</th><td>328,704</td><td>288,256</td><td>12.31%</td><td>320</td></tr>
+<tr><th scope="row">512</th><td>1,768,448</td><td>1,540,096</td><td>12.91%</td><td>704</td></tr>
+</tbody></table>
+</div>
+<figure class="chart">
+<div class="charthead"><h3>Median time per pair</h3><div class="switch" hidden aria-label="Select dimension" role="group">
+<button type="button" aria-pressed="false" data-d="128">128</button><button type="button" aria-pressed="false" data-d="256">256</button><button type="button" aria-pressed="true" data-d="512">512</button></div></div>
+<div id="bars" aria-live="polite">
+<div class="metric"><label>Plain</label><div><span style="width:77.37%"></span></div><output>41.858 µs</output></div>
+<div class="metric"><label>Greedy</label><div><span style="width:80.09%"></span></div><output>43.331 µs</output></div>
+<div class="metric"><label>Walsh</label><div><span style="width:100%"></span></div><output>54.101 µs</output></div>
+<p id="compare">At dimension 512, greedy steering took 3.5% longer than plain rounding.</p></div>
+<figcaption>One encryption and decryption per pair, including packing and unpacking. Each median covers 1,000 trials on one logical CPU of an AMD EPYC 7763. Key setup and randomness generation are excluded. The designs use different LWE sample counts.</figcaption>
+</figure>
+</div></section>
+<section class="wrap row" id="code">
+<aside><p class="label"><em>04</em> Code &amp; data</p><p class="hint">Python 3.12 · C++17<br>NumPy 2.3.5</p><a class="line" href="https://github.com/Mahdi-Hazrati/RSAM">View repository <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside>
+<div class="content">
+<h2>Reproduce the experiment</h2>
+<p><a class="inlineUrl" href="#benchmark">Run a new benchmark on this device.</a> The Python replay regenerated all 18,000 measured ciphertexts and matched 90 batches of C++ output. To check the recorded results locally, extract the package and run these commands from its root in a fresh Python environment.</p>
+<pre><code>python -m pip install -r requirements.txt
+python check.py</code></pre>
+<a class="line file" href="https://github.com/Mahdi-Hazrati/RSAM/archive/refs/heads/main.zip">Full project on GitHub <small>ZIP</small> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a class="line file" href="RSAM-v0.2-Research.zip" download>Paper and research code <small>ZIP</small> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+<a class="line file" href="RSAM-v0.2.tex" download>Manuscript source <small>LaTeX</small> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+<a class="line file" href="summary.csv" download>Full benchmark table <small>CSV</small> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+</div></section>
+<section class="wrap row" id="cite">
+<aside><p class="label"><em>05</em> Citation</p><p class="hint">Version 0.2<br>14 December 2026</p></aside>
+<div class="content">
+<h2>Cite this draft</h2>
+<p>Mahdi Hazrati. <cite>RSAM: Antipodal residue steering for rounded public-key encryption.</cite> Research draft, version 0.2, 14 December 2026.</p>
+<pre class="bib"><code id="bibtex">@unpublished{hazrati2026rsam,
+  title  = {{RSAM}: Antipodal residue steering for rounded public-key encryption},
+  author = {Hazrati, Mahdi},
+  year   = {2026},
+  month  = dec,
+  note   = {Research draft, version 0.2, 14 December 2026},
+  url    = {https://mahdi.is-a.dev/RSAM/}
+}</code></pre>
+<div class="citeActions"><button type="button" id="copy" hidden>Copy BibTeX</button><a class="line" href="RSAM.bib" download>BibTeX <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a><a class="line" href="RSAM.ris" download>RIS <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a><span role="status" id="copied"></span></div>
+<p class="fine">Mahdi Hazrati set the project goal and name. OpenAI ChatGPT assisted with research, design, derivations, code, experiments and writing. The paper includes the contribution statement and review status on page 13.</p>
+</div></section>
+</main>
+<footer class="dark"><div class="wrap"><a class="brand" href="#top" aria-label="RSAM home"><img width="31" height="31" src="mark.svg" alt="">RSAM</a><p>Research by <a href="https://mahdi.is-a.dev/" rel="author">Mahdi Hazrati</a></p><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

@@ -1,0 +1,507 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[a4paper,top=24mm,bottom=24mm,left=25mm,right=25mm,headheight=23pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec,graphicx}
+\usepackage[unicode=true,bookmarksopen=true]{hyperref}
+\input glyphtounicode
+\pdfgentounicode=1
+\definecolor{ink}{HTML}{142635}
+\definecolor{accent}{HTML}{096360}
+\definecolor{muted}{HTML}{435967}
+\definecolor{light}{HTML}{AEC5C5}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={RSAM | Antipodal residue steering for rounded public-key encryption},
+pdfauthor={Mahdi Hazrati},pdfsubject={Research draft 0.2. Conditional IND-CPA security, error bounds and cost for a rounded LWE construction.},
+pdfkeywords={public-key encryption, learning with errors, rounding, key screening, RSAM}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{accent}RSAM\enspace\textnormal{\sffamily\color{muted}/\enspace 0.2}} 
+\fancyhead[R]{\small\sffamily\color{muted}Antipodal residue steering}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Research draft\quad\textperiodcentered\quad 14 December 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{light}\leaders\hrule height .55pt\hfill}}
+\fancypagestyle{first}{\fancyhead[L]{\sffamily\small\bfseries\color{accent}RESEARCH ARTICLE\enspace\textnormal{\sffamily\color{muted}/\enspace Cryptography}}\fancyhead[R]{\small\sffamily\color{muted}Preprint draft\enspace 0.2}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\newcommand{\head}[1]{\par\addvspace{7pt}\noindent{\sffamily\bfseries\color{accent}#1}\enspace}
+\newcommand{\tabtitle}[1]{\par\addvspace{8pt}{\noindent\sffamily\small\bfseries\color{accent}#1\par}\vspace{2pt}}
+\newcommand{\note}[1]{{\par\small\color{muted}#1\par}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\norm}[1]{\lVert #1\rVert_1}
+\newcommand{\cbd}{\mathrm{CBD}}
+\newcommand{\eps}{\varepsilon_{\rm LWE}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\urlref}[2]{\href{#1}{\textsf{#2}}}
+\newtheoremstyle{rsam}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{.45em}{}
+\theoremstyle{rsam}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\renewcommand{\proofname}{\textnormal{\sffamily\bfseries Proof}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{1.25em}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{RSAM}{cover}
+\vspace*{5pt}
+{\sffamily\bfseries\fontsize{30}{34}\selectfont\color{accent}RSAM\par}
+\vspace{1pt}
+{\sffamily\bfseries\fontsize{21.5}{25}\selectfont\color{ink}Antipodal residue steering for rounded\\public-key encryption\par}
+\vspace{8pt}
+{\sffamily\large Mahdi Hazrati\par}
+{\sffamily\small\color{muted}Working manuscript\enspace\textperiodcentered\enspace Version 0.2\enspace\textperiodcentered\enspace 14 December 2026\par}
+\vspace{8pt}
+{\color{accent}\rule{\linewidth}{.9pt}}\par
+{\small
+\textbf{\sffamily\color{accent}Abstract.}
+Rounding shortens lattice ciphertexts but adds an error term to decryption. We ask whether an encryptor can inspect low bits of the public matrix and choose a better representative of each random input without losing the statistical argument for hiding messages. We give a construction over powers of two in which a binary choice shifts selected residues by half a period. A greedy rule bounds the joint cost of the control coefficients and rounding residues by $(d+s)b/4$ for every input, where $d$ is the ciphertext dimension, $s$ the number of controls and $b$ the rounding step. We prove an exact second-moment identity for translations by the message subgroup. This gives a conditional chosen-plaintext bound from ordinary decisional learning with errors.
+
+A key screen makes a stronger comparison possible. At fixed ciphertext width, the steered construction reduces packed public-key size by 12.3--16.0\% across three test dimensions under the stated certificates. At the largest point the greedy implementation took 3.5\% longer per encryption and decryption pair by median time. The results leave concrete security unresolved. The scheme is malleable and unsuitable for deployment.\par}
+\vspace{3pt}
+{\color{light}\rule{\linewidth}{.6pt}}\par
+\section{The design question}
+Suppose an encryptor will discard $t$ bits of every coordinate. Before sending the ciphertext it can compute exactly how much rounding will change each coordinate. It cannot see the secret directions along which those errors add up. Can it exploit what it sees while retaining a proof that different messages look alike?
+
+The obstacle is dependence. An encryptor that searches the entire public matrix for a small error can also bias the distribution used in a security proof. RSAM separates the matrix into two parts. The low bits guide the search. In a uniform-key experiment the high bits remain independent, so they can hide translations by messages. We exploit the particular subgroup of translations rather than require uniformity on the entire ciphertext space.
+
+We propose a rule for choosing representatives, a proof that permits the rule, and a controlled comparison with ordinary rounding. In the project name RSAM, M stands for Mahdi. The construction uses fresh keys and no integer factorization.
+\tabtitle{The half-period rule in one coordinate}
+{\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+Residue modulo 8&0&1&2&3&4&5&6&7\\
+\midrule
+Distance to a multiple of 8&0&1&2&3&4&3&2&1\\
+Distance after adding 4&4&3&2&1&0&1&2&3\\
+\bottomrule
+\end{tabular*}\par}
+\note{Every column has mean distance 2. A single binary choice can affect many columns at once. Section~\ref{sec:steer} turns the mean into a simultaneous bound.}
+\newpage
+\section{Context and scope}
+\subsection{Where the construction fits}
+Regev's encryption scheme uses random combinations of noisy linear equations and a statistical argument in a uniform-key experiment \cite{reg,decade}. The multi-output approach of Peikert, Vaikuntanathan and Waters \cite{pvw} and the normal-form technique of Applebaum et al.\ \cite{acps} provide close precedents for our matrix proof. We spell out the joint distribution because publishing a binary left inverse and conditioning the first rows can otherwise change the reduction.
+
+Lizard \cite{lizard} already combines learning-with-errors samples and removes low bits. Its analysis uses learning with rounding as well as learning with errors. Lyu, Liu and Ling \cite{lwq} study a quantization problem with a reduction from LWE and a polar-lattice realization. Micciancio and Schultz \cite{ms} give rate bounds in a common framework for message encoding and quantization. These results rule out a broad claim of novelty for rounding or ciphertext compression. Our narrower question concerns a representative chosen after seeing the low matrix, and the distribution of its output under shifts by the message subgroup.
+
+We also draw on well-established tools. The greedy proof uses conditional expectations. The exact minimizer uses a Walsh transform on binary masks, a technique related to evaluating weight distributions of linear codes \cite{walsh}. Research on decryption failure \cite{failure} motivates the use of an explicit certificate for every accepted key. Here rejection takes place during key generation. Encryption never retries to meet an error threshold.
+
+\subsection{What the results establish}
+\begin{center}
+\small
+\begin{tabular}{@{}p{.225\linewidth}p{.727\linewidth}@{}}
+\toprule
+\textbf{Question}&\textbf{Answer and scope}\\
+\midrule
+Correctness & An integer inequality certifies recovery for every allowed input and every accepted key. It assumes exact arithmetic.\\[3pt]
+Confidentiality & A reduction bounds the advantage of an efficient adversary with a classical chosen-plaintext interface, conditional on a specific decisional LWE instance.\\[3pt]
+Optimality & The score bound is tight in a relaxed model. Row minimization holds in a specified family of product boxes under fixed certificates.\\[3pt]
+Cost & We count operations and measure two research implementations on synthetic data. No equal-security comparison is available.\\[3pt]
+Originality & The combination of mathematical statements is proposed for review. A literature search cannot establish priority.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\head{Threat model.}An adversary obtains a public key, chooses two equal-length messages, receives one encryption of one of them, and returns a bit. It can encrypt locally. It receives no decryption service, timing trace or fault information. The advantage is the absolute difference in its probabilities of returning one in the two experiments. We allow quantum computation with classical inputs and outputs, subject to the corresponding LWE assumption. This definition places no restriction on whether software for the adversary was written with machine learning assistance.
+
+\head{Scope of the search.}We compared primary papers, preprints and bibliographic records on LWE encryption, quantization, failure analysis and Walsh-based optimization. We searched for overlap in the choice of encryption coins, the conditioning step and the subgroup argument. The search was targeted and ended on 14 December 2026. A systematic priority review, including independent scrutiny of the claims below, remains necessary.
+
+\newpage
+\section{An encryption algorithm over powers of two}
+Let $n,\ell,\eta\ge1$, $d=n+\ell$, $m=s+f>0$ with $s,f\ge0$. Fix integers $2\le t\le k$ and put $w=k+t$, $q=2^w$, $b=2^t$, $Q=2^k$, so $q=bQ$. Unless stated otherwise, vectors are rows. We use $[y]_b$ for the representative of $y\bmod b$ in $[-b/2,b/2)$, applied coordinatewise. A sample from $\chi=\cbd_\eta$ is the sum of $\eta$ independent differences of fair bits. It has absolute value at most $\eta$ and unbiased parity.
+
+\subsection{Key generation}
+Sample $D\in\Z^{d\times\ell}$ independently from $\chi$, repeating until $D$ has full column rank modulo two. Choose $M\in\F^{\ell\times d}$ uniformly among matrices satisfying $MD=I_\ell\bmod 2$. Independently given $D$, generate an error matrix $E\in\Z^{m\times\ell}$ from $\chi$ and a matrix $W\in\Z_q^{m\times d}$ uniformly subject to
+\begin{equation}\label{eq:key}
+                         WD=E\pmod q .
+\end{equation}
+For $s>0$ require each column of the first $s$ rows of $W$ to have an odd entry. This is the \emph{coverage} event. Repeat both $E$ and $W$ for those rows until it holds. Publish $(W,M)$, retain $D$ for decryption, and discard $E$ after any key screen in Section~\ref{sec:screen}.
+
+For either linear constraint, select $\ell$ rows of $D$ giving an invertible submatrix modulo two. Its determinant is odd, so it remains invertible modulo $q$. Draw the $n$ free coordinates of each row uniformly and solve for the pivots. Each choice gives exactly one completion. Since the free coordinates and the right-hand side for $W$ have independent uniform parities, $W\bmod2$ is uniform before coverage, even given $D$. Thus the success probability is
+\begin{equation}\label{eq:pi}
+                  \pi_0=1,\qquad \pi_s=(1-2^{-s})^d\quad(s>0).
+\end{equation}
+
+\subsection{Encryption}
+Fix public radii $1\le R_i<Q/2$ for $i=1,\dots,f$. Draw all coins independently and uniformly from the integer sets
+\[
+ a\in\{0,\dots,b/2-1\}^s,\qquad x_i\in\{-R_i,\dots,R_i\},\qquad
+ N=(b/2)^s\prod_{i=1}^f(2R_i+1).
+\]
+Here $N$ counts possible coin strings. For $u\in\F^s$, lifted to binary integers, define
+\[
+ r(u)=(a-(b/2)u,x),\qquad \rho(u)=[r(u)W]_b,\qquad
+ F(u)=\norm{r(u)}+\norm{\rho(u)}.
+\]
+Use either rule in Section~\ref{sec:steer} to fix $u$ from $a,x$ and $U=W\bmod b$ alone. The unsteered case $s=0$ has no choice. With $r=r(u)$ and $\rho=\rho(u)$, encrypt $\mu\in\F^\ell$ as
+\begin{equation}\label{eq:c}
+        c=\frac{rW-\rho}{b}+\frac Q2\,\mu M\pmod Q .
+\end{equation}
+The quotient is an integer vector. Different integer lifts of $W$ change it by multiples of $Q$. Send only $c$, using $k$ bits per coordinate, low bit first, with zero padding to a byte boundary.
+\head{Decryption.}Compute $y=cD\bmod Q$ and return $\lfloor(y_j+Q/4)/(Q/2)\rfloor\bmod2$ for each component. The strict bounds below exclude decoding ties.
+\newpage
+\section{Choosing the representative}\label{sec:steer}
+For $s>0$, let $v_i\in\F^s$ be the parities of the first $s$ entries in column $i$ of $W$. Every $v_i$ is nonzero. Put $B=\sum_i R_i$. A half-period shift has the elementary property
+\begin{equation}\label{eq:half}
+                  |[z]_b|+|[z+b/2]_b|=b/2 .
+\end{equation}
+Indeed, for $0\le z<b/2$ the two distances are $z$ and $b/2-z$. The other half-period reverses them. Since $r(u)W$ changes by $-(b/2)uW_{1:s}$, the $i$th absolute residue changes to its partner precisely when $u\cdot v_i=1$ over $\F$.
+
+\begin{theorem}[Uniform score certificate]\label{th:steer}
+With coverage, both selection rules below guarantee
+\[
+ \norm{a-(b/2)u}+\norm{\rho(u)}\le (s+d)b/4,\qquad
+ F(u)\le L_s=B+(s+d)b/4 .
+\]
+For $s=0$ the ordinary bound is $F\le L_0=B+db/2$.
+\end{theorem}
+\begin{proof}
+Temporarily draw $u$ uniformly. Each control contributes $b/4$ on average, as the two costs are $a_j$ and $b/2-a_j$. Each residual has the same mean by~\eqref{eq:half} and the nonzero parity test. Linearity of expectation suffices even for identical masks. The minimum cannot exceed the mean.
+
+For a greedy solution, fix bits in increasing order. Charge the $j$th control and every residual whose last nonzero mask position is $j$ at this step. Every still uncharged term has mean $b/4$ regardless of the current choice because it retains a fair unassigned bit. The two possible totals for the charged terms add to $b/2$ times their count. Choose the smaller one, favoring zero on a tie. Summing the charges gives the claim. With no controls, each absolute residue is at most $b/2$.
+\end{proof}
+\head{Exact selection.}Initialize a histogram $h$ on $\F^s$ to zero. For each control add $a_j-b/4$ at the unit vector $e_j$. For each residual add $|\rho_i(0)|-b/4$ at $v_i$. Equation~\eqref{eq:half} gives
+\begin{equation}\label{eq:walsh}
+ F(u)=\norm{x}+(s+d)b/4+\sum_{v\in\F^s}h(v)(-1)^{u\cdot v}.
+\end{equation}
+A fast Walsh--Hadamard transform evaluates all variable terms. We take the smallest minimizing index, with bit one least significant. Greedy selection guarantees the bound but can miss the minimum and can cost more than the all-zero choice.
+
+\begin{proposition}[Sharpness for covered low matrices]
+Over all covered $U$ and allowed coins, $\max_{U,a,x}\min_u F(u)=L_s$ for $s>0$.
+\end{proposition}
+\begin{proof}
+Take $a_j=b/4$, $x_i=R_i$, the first row of $U$ all ones and every other row zero. Every control and residue costs exactly $b/4$ for every $u$. Apply Theorem~\ref{th:steer}.
+\end{proof}
+This example concerns a relaxed domain of low matrices. It makes no claim that the maximum is attained by a generated key, or that the true decryption error attains its norm bound.
+
+\head{Implementation cost.}Build masks and lists indexed by the last nonzero bit in $O(sd)$ operations per key. With word-sized masks and constant-cost parity, the greedy pass then visits $d$ residues and $s$ controls once. Recovering the full rounded product costs at most $sd$ extra scalar multiply-adds. Exact selection costs $O(d+s2^s)$ time and $O(2^s)$ extra words for the transform. Both procedures share the dense $O(md)$ product. A straightforward implementation without packed parity can spend $O(sd)$ operations on greedy selection.
+\newpage
+\section{Correctness and a complete example}\label{sec:correct}
+\begin{theorem}[Recovery for every input]\label{th:correct}
+If $4\eta L_s<q$, every key produced in Section 3 decrypts every encryption of every message correctly, for all choices of coins. More generally, the same statement holds for any key for which each coordinate of $rE-\rho D$ always has magnitude less than $q/4$.
+\end{theorem}
+\begin{proof}
+Write $WD=E+qJ$ with integral $J$. Then $(rW-\rho)D=rE-\rho D+q rJ$. The left side is divisible by $b$ and so is $q$. Thus $rE-\rho D$ is coordinatewise divisible by $b$. Multiplying~\eqref{eq:c} by $D$ and using $MD=I_\ell\bmod2$ gives
+\begin{equation}\label{eq:noise}
+        cD=\frac Q2\,\mu+\frac{rE-\rho D}{b}\pmod Q .
+\end{equation}
+The error numerator in any column has magnitude at most $\eta(\norm r+\norm\rho)\le\eta L_s$. Under either hypothesis its quotient has magnitude less than $Q/4$. The decoding intervals around $0$ and $Q/2$ on the circle are disjoint at this radius.
+\end{proof}
+\subsection{A one-byte test vector}
+Use $q=32$, $b=4$, $Q=8$, $\eta=1$, $d=2$, $n=\ell=s=f=R_1=1$. The following key satisfies both congruences, since $WD=(32,33)^{\mathsf T}$ as integers.
+\[
+ W=\begin{pmatrix}5&27\\10&23\end{pmatrix},\quad
+ D=\begin{pmatrix}1\\1\end{pmatrix},\quad
+ E=\begin{pmatrix}0\\1\end{pmatrix},\quad M=\begin{pmatrix}1&0\end{pmatrix}.
+\]
+Coverage holds and $L_1=4$. For the coins $a=x=1$, the encryptor compares two possibilities.
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}rcccrr@{}}
+\toprule
+$u$&$r$&$rW$&$\rho$&$\norm r$&$F(u)$\\
+\midrule
+0&$(1,1)$&$(15,50)$&$(-1,-2)$&2&5\\
+1&$(-1,1)$&$(5,-4)$&$(1,0)$&2&3\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The encryptor takes $u=1$. For $\mu=1$, the rounded vector $(1,-1)$ plus $(4,0)$ gives $c=(5,7)$ modulo eight. Concatenating the two three-bit fields gives $5+8\cdot7=61$, the byte \texttt{0x3d}. The receiver obtains $cD=12\equiv4\bmod8$ and returns one. This point illustrates arithmetic only. Its six possible coin strings offer no meaningful hiding.
+
+\subsection{What correctness cannot give}
+For any fixed valid public key, perfect correctness gives disjoint ciphertext supports for distinct messages. An unbounded observer can enumerate the finite coin space of public encryption and determine which support contains a challenge \cite{pass}. This rules out unconditional secrecy for this model.
+
+There is a stronger limitation here. For any nonzero binary $\nu$, adding $(Q/2)\nu M$ to $c$ changes the decoded message to $\mu\oplus\nu$ by~\eqref{eq:noise}. The modified ciphertext is distinct since $M$ has full row rank. One permitted query on that modified ciphertext suffices to recover the challenge message in the adaptive chosen-ciphertext game. The construction provides no integrity.
+
+\newpage
+\section{Replacing the public key}\label{sec:law}
+Define $\eps$ as an upper bound on the absolute distinguishing gap between
+\[
+  (A,Az+g)\qquad\text{and}\qquad(A,y),
+  \qquad A\ \text{uniform in }\Z_q^{(d+m)\times n}.
+\]
+Here $z$ is a uniform secret column in $\Z_q^n$, $g$ has $d+m$ independent entries from $\chi$, and $y$ is uniform in $\Z_q^{d+m}$. The three draws are independent of $A$ and one another. The resource budget for this bound must cover the adversary, the matrix reduction and the simulation of one challenge. For a quantum adversary it must cover a quantum distinguisher. We require an efficient selector, which for the Walsh rule restricts $2^s$ to polynomial size. We use this exact decisional LWE assumption, without invoking a worst-case hardness theorem for these parameters.
+
+\begin{lemma}[Joint key law]\label{lem:law}
+Replace the public key of Section 3 by a uniform $W$ conditioned on coverage and an independent uniform full-row-rank binary $M$. For any efficient binary test the change in acceptance probability is at most $\ell\eps/\alpha$, where
+\[
+                    \alpha=\pi_s\prod_{i=1}^{d}(1-2^{-i}).
+\]
+\end{lemma}
+\begin{proof}
+Consider $K=[A,AS+G]$ with independent uniform $S\in\Z_q^{n\times\ell}$ and independent errors $G$ from $\chi$. Replace the last $\ell$ columns one by one with independent uniform columns. Each hybrid uses one LWE challenge with the same $A$ and generates the other columns locally. The total change in any efficient test is at most $\ell\eps$.
+
+Split $K$ into its top $d$ rows $P$ and remaining rows $T$. Output a fixed bit on failure of either test below. First require that $P$ be invertible modulo two, equivalently modulo $q$. Compute
+\begin{equation}\label{eq:reduce}
+                  W=TP^{-1}\pmod q,\qquad
+                  M=[0,I_\ell]P^{-1}\pmod 2 .
+\end{equation}
+Then require coverage and run the test on $(W,M)$. In the uniform experiment $P\bmod2$ is uniform invertible after the first test. Thus $M$ is uniform of full row rank by the transitive action of the general linear group. Conditional on $P$, the independent uniform $T$ makes $W$ uniform. Coverage preserves independence from $M$.
+
+In the real experiment, subtract $AS$ from the last columns of $K$. This common invertible column operation preserves both outputs in~\eqref{eq:reduce}, since $[0,I_\ell]$ is unchanged by its inverse. The resulting matrices are $P_0=[A_0,D]$ and $T_0=[A_1,E]$, where $D,E$ are the top and bottom blocks of $G$. The uniform parity of $\chi$ makes $P_0\bmod2$ uniform. Conditional on invertibility, $D$ has the required rank-conditioned law because all full-rank binary $D$ have equally many ordered complements.
+
+For fixed such $D$, the columns of $A_0\bmod2$ span the kernel of $M$. Each left inverse corresponds to the same number of ordered bases of that kernel. Hence $M$ has the desired law. Given $A_0,D,E$, uniform $A_1$ makes $W$ uniform among solutions of $WD=E$, by the bijection $W\mapsto WA_0$. This law is independent of the chosen complement. Coverage has probability $\pi_s$ for every $D$ and affects only the first $s$ rows, as in Section 3.
+
+Both experiments therefore pass with probability $\alpha$. The abort contribution cancels, so division by $\alpha$ proves the bound.
+\end{proof}
+\head{Why include the extra public matrix?}The recipient needs a message direction that decodes to a prescribed bit, so a left inverse modulo two suffices. Revealing an arbitrary function of the secret could invalidate a public-key reduction. Here the simulator computes $M$ by~\eqref{eq:reduce} without knowing the LWE secret, and the proof accounts for its distribution jointly with $W$.
+\newpage
+\section{Hiding translations with the high bits}\label{sec:shift}
+In the uniform experiment, write $W=U+bV$ with $U$ in $\{0,\dots,b-1\}^{m\times d}$. Fix $U,M$. Coverage depends on $U$ alone. The matrix $V$ is still uniform on $\Z_Q^{m\times d}$. Both selectors now depend only on the coins. Distinct coin strings give distinct $r\bmod Q$ because reduction of each control modulo $b/2$ recovers $a$ and the remaining intervals have length less than $Q$.
+
+Define $Z_r=rV+g_r\bmod Q$, where $g_r=(rU-[rU]_b)/b$. Let $p_V$ be the distribution of $Z_r$ over the $N$ coins at fixed $V$. Put $\HH=\{(Q/2)\mu M:\mu\in\F^\ell\}$. This subgroup has size $2^\ell$. For a probability mass function $p$ on $\Z_Q^d$, write $P_{\HH}p(z)=|\HH|^{-1}\sum_{h\in\HH}p(z-h)$ and $\|p\|_2^2=\sum_z p(z)^2$.
+
+\begin{theorem}[Exact shift identity]\label{th:shift}
+For any $N$ distinct representatives modulo $Q$, with arbitrary offsets $g_r$ fixed independently of $V$ and uniform sampling of the representatives,
+\begin{equation}\label{eq:identity}
+        \E_V\big\|p_V-P_{\HH}p_V\big\|_2^2
+                 =\frac{1-2^{-\ell}}{N}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Averaging over a subgroup is a self-adjoint idempotent. The squared norm is therefore $\langle p_V,p_V\rangle-\langle p_V,P_{\HH}p_V\rangle$. For independent coins $r,r'$ the expectation equals the probability of $Z_r-Z_{r'}=0$ minus the average probability of $Z_r-Z_{r'}=h$ for $h\in\HH$.
+
+If $r\ne r'$, let $j<k$ be the largest power exponent for which $2^j$ divides every component of $r-r'$. One component divided by $2^j$ is odd. Varying the corresponding uniform entry independently in each column shows that $(r-r')V$ is uniform on $(2^j\Z_Q)^d$. Adding the fixed offset translates this subgroup to a coset. Every $h\in\HH$ lies in the subgroup, so zero and $h$ have the same probability even when both lie outside the coset. These terms cancel. The equal-coin pairs occur with probability $1/N$ and contribute $1-1/|\HH|$ each.
+\end{proof}
+
+\begin{theorem}[Conditional chosen-plaintext bound]\label{th:cpa}
+For the unscreened encryption experiment, the gap defined in Section 2 satisfies
+\begin{equation}\label{eq:cpa}
+       \mathrm{Adv}_{\rm CPA}
+       \le \frac{2\ell}{\alpha}\,\eps+
+                    \sqrt{\frac{Q^d(1-2^{-\ell})}{N}} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:law} once for each challenge bit. In the uniform experiment any two translates of $p_V$ by elements of $\HH$ have total variation distance at most $\|p_V-P_{\HH}p_V\|_1$ by the triangle inequality and translation invariance. Cauchy--Schwarz bounds this by $Q^{d/2}\|p_V-P_{\HH}p_V\|_2$. The bound holds simultaneously for all messages, including choices made after seeing $V$. Conditioning on the classical choices leaves the same pre-challenge state in either game. Averaging, Jensen's inequality and~\eqref{eq:identity} give the result.
+\end{proof}
+\head{Extension to biased coins.}If representative $r$ has fixed probability $p_r$ independently of $V$, the diagonal mass becomes $\sum_r p_r^2$. The proof replaces $1/N$ in~\eqref{eq:identity} by this collision probability. Thus the relevant entropy for this step is the collision entropy of the representative distribution conditional on the low matrix.
+
+\head{A boundary example.}Dependence on $V$ can destroy the identity even for distinct representatives. Let $Q=4$, $m=3$, $d=2$, $\ell=1$, and all offsets be zero in the abstract model. For every $V$ the linear map $r\mapsto rV$ has at least $4^3/4^2=4$ kernel elements. If the selector may inspect $V$ and choose four of them, its output is always zero. The squared distance to its subgroup average is $1/2$, four times the $1/8$ predicted for four fixed representatives. This example explains the restriction on the selector.
+\newpage
+\section{Screening keys with the actual coefficients}\label{sec:screen}
+The bound $\eta L_s$ charges every coefficient its maximum possible magnitude. Key generation sees the actual $D,E$. This gives a fairer baseline and, with one additional inequality, a sharper steered design. Write $h=b/2$, $B_j=\sum_{i=1}^{f}R_i|E_{s+i,j}|$, and $y_+=\max(y,0)$. For $s=0$ define
+\begin{equation}\label{eq:screen0}
+             C_j=B_j+h\sum_{i=1}^d |D_{ij}|.
+\end{equation}
+For $s>0$ define
+\begin{equation}\label{eq:screens}
+ C_j=B_j+\frac{(s+d)b}{4}
+ +h\left(\sum_{i=1}^s(|E_{ij}|-1)_+
+              +\sum_{i=1}^d(|D_{ij}|-1)_+\right).
+\end{equation}
+Accept if $\max_j C_j<q/4$. On failure restart the entire key generation procedure with fresh randomness. No screen data is published.
+
+\begin{proposition}[Screened correctness]\label{prop:screen}
+The test certifies perfect correctness for every accepted key.
+\end{proposition}
+\begin{proof}
+The free coefficients cost at most $B_j$. For $s=0$, charge each absolute residue at most $h$. For $s>0$, pair the magnitudes of the controls and residues with their respective magnitudes in $E$ and $D$. Each pair $y,z$ has $0\le y\le h$, $z\ge0$, and $yz\le y+h(z-1)_+$. The sum of the $y$ terms is at most $(s+d)b/4$ by Theorem~\ref{th:steer}. Apply~\eqref{eq:noise}.
+\end{proof}
+\subsection{Cost of conditioning}
+Let $\delta$ be the probability of rejection among keys generated in Section 3. Conditioning a joint law on an event of probability $1-\delta$ changes it by exactly $\delta$ in total variation. Projection to the public key and running the challenge cannot increase the distance. Thus screening adds at most $2\delta$ to~\eqref{eq:cpa}. This argument also applies if the unscreened parameters fail the correctness test. The two encryption experiments used in the reduction never call decryption.
+
+For the tests below $\eta=2$, so $|X|$ for $X\sim\chi$ has masses $(3,4,1)/8$ at $0,1,2$. Set $A(z)=(3+4z+z^2)/8$ and $J(z)=(7+z)/8$. These are the generating functions of $|X|$ and $(|X|-1)_+$. For $z>1$ let $P(z)=\prod_i A(z^{R_i})$. We obtain
+\begin{equation}\label{eq:delta}
+ \delta\le 2\ell\,z^{-q/4} P(z)
+ \begin{cases}
+           A(z^h)^d, &s=0,\\
+           z^{(s+d)b/4}J(z^h)^{s+d}, &s>0 .
+ \end{cases}
+\end{equation}
+Indeed, before conditioning, Markov's inequality applied to $z^{C_j}$ gives the indicated product by independence. Sum over $\ell$ columns. The probability of rank and coverage is at least $(1-2^{\ell-d})\pi_s>1/2$ at all tested points, by a union bound over nonzero binary kernel vectors and~\eqref{eq:pi}. Dividing by this probability costs at most two. This step avoids treating the retained error entries as independent after coverage.
+
+\head{Two kinds of rejection.}At $d=512$ with $s=12$, control coverage succeeds about 88.25\% of the time. This test precedes the norm screen and can resample only the control rows. The very small bound on $\delta$ in the next section applies to the additional norm screen, which restarts the entire key on rejection. No event about the secret needs to be simulated inside the public-key reduction.
+
+\newpage
+\section{Optimizing the coin distribution within boxes}\label{sec:opt}
+Choose a statistical target $\lambda$ and impose
+\begin{equation}\label{eq:N}
+        N\ge 2^{kd+2\lambda},\qquad \pi_s\ge 7/8 .
+\end{equation}
+This bounds the square-root term of~\eqref{eq:cpa} by $2^{-\lambda}$. Let $H=Q/2-1$. We optimize independent, symmetric integer intervals with radii from $1$ to $H$. Our two searches use different correctness certificates.
+
+\subsection{The uniform certificate}
+Set $T=\lfloor(q-1)/(4\eta)\rfloor$. For a fixed $t,s$, the available sum of free radii is $T-db/2$ for plain rounding and $T-(s+d)b/4$ for steering. Denote the budget by $B_{\max}$. Discard negative budgets. At a fixed feasible $f>0$ spend $B'=\min(B_{\max},fH)$. Write $B'=fR+e$ with $0\le e<f$. Use $e$ radii of $R+1$ and $f-e$ of $R$.
+
+\begin{proposition}[Minimum rows for the uniform certificate]\label{prop:box}
+Among covered designs with $s>0$ satisfying~\eqref{eq:N} and $4\eta L_s<q$, a minimum-row design at fixed $t$ can use the least $s$ satisfying the coverage threshold. For this $s$, and separately for $s=0$, balanced radii maximize $N$ at each feasible $f$.
+\end{proposition}
+\begin{proof}
+Replace each excess control with a free radius $b/4$. It fits the cap since $4\le b\le Q$. It costs the same and contributes $b/2+1$ choices in place of $b/2$. For fixed $f$, increasing any radius increases the volume. At fixed sum, if two radii differ by at least two, moving one unit from larger to smaller increases the product of the two odd widths. Iterate.
+\end{proof}
+Splitting a radius $r\ge2$ into $1,r-1$ increases its factor from $2r+1$ to $3(2r-1)$. If all radii equal one and budget remains, append another one. Thus maximum volume is monotone for $0\le f\le B_{\max}$, with the empty product for $f=0$. Binary search finds the least feasible $f$. Scanning $t$ downwards from $\lfloor w/2\rfloor$ to two minimizes $k$ first, then $m$, with ties favoring fewer controls. The plain search fixes $s=0$ throughout.
+
+\subsection{The screened certificate}
+Fix $t$ to the steered uniform result for that $d$. Take $s=0$ or the same least positive $s$ as above. Require the right side of~\eqref{eq:delta} to be strictly below $2^{-130}$ at some $z=1+a/b$ for integer $a=1,\ldots,12$. For a given $f$, take the smallest sum of radii for which a balanced box reaches~\eqref{eq:N}.
+
+This minimizes the rejection bound over boxes at that $f$ for every grid point. Indeed $\log A(z^r)$ is increasing and convex in $r$, since it is the log of a positive sum of exponentials. Balancing therefore lowers the bound and maximizes volume. Splitting a radius also cannot increase the bound since $A(z^u)A(z^v)\le A(z^{u+v})$ for $u,v\ge0$, by nonnegative covariance of increasing functions of the same $|X|$. Until all ones suffice, feasibility persists with each extra row. We check the winning $f$ and exclude $f-1$ at every grid point using integer arithmetic. This proves row minimality for the specified grid, $s$, $t$ and certificate.
+
+\head{Finite search check.}For the screened cases in Table 1, the smallest balanced box meeting the volume target at $f-1$ still needs a radius above one. Thus every smaller feasible box can be split to $f-1$ rows. The supplied checker evaluates all twelve rational inequalities there, after clearing denominators. A floating-point proposal for $f$ cannot pass unless these comparisons and a feasible witness at $f$ agree.
+\newpage
+\section{Parameters and finite checks}
+We set $w=16$, $\eta=2$, $\ell=d/4$, $n=3d/4$ and $\lambda=128$. Each row in Table 1 specifies a reproducible test case. The first $e$ free radii equal $R+1$. The rest equal $R$. Public-key and ciphertext lengths in bytes are $\lceil(wmd+\ell d)/8\rceil$ and $\lceil kd/8\rceil$. They count packed mathematical objects, excluding headers, alignment and working memory.
+
+\tabtitle{Table 1\quad Parameters under the two correctness certificates}
+{\small\setlength{\tabcolsep}{3.2pt}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrrrrrrr@{}}
+\toprule
+Method &$d$&$k$&$s$&$f$&$R$&$e$&$m$&Key bytes&CT bytes&$\gamma$\\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Uniform bound on all coefficients}}\\
+Plain&128&10&0&327&12&171&327&84\,224&160&128.76\\
+Steered&128&9&10&281&13&122&291&75\,008&144&128.35\\
+Plain&256&11&0&938&4&343&938&482\,304&352&128.35\\
+Steered&256&10&11&809&4&683&820&421\,888&320&128.60\\
+Plain&512&12&0&3989&1&106&3989&4\,092\,928&768&128.27\\
+Steered&512&11&12&3412&1&587&3424&3\,514\,368&704&128.25\\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Coefficient screen at a common ciphertext width}}\\
+Plain&128&9&0&286&14&194&286&73\,728&144&128.02\\
+Steered&128&9&10&230&28&130&240&61\,952&144&128.02\\
+Plain&256&10&0&638&10&105&638&328\,704&320&128.04\\
+Steered&256&10&11&548&15&512&559&288\,256&320&128.04\\
+Plain&512&11&0&1719&4&1517&1719&1\,768\,448&704&128.14\\
+Steered&512&11&12&1484&7&234&1496&1\,540\,096&704&128.04\\
+\bottomrule
+\end{tabular*}\par}
+\note{CT denotes ciphertext. The margin $\gamma=(\log_2N-kd)/2$ controls only the statistical term. All six uniform rows have $L_s=8191$ and $4\eta L_s=65\,528<65\,536$.}
+
+\tabtitle{Table 2\quad Screening results, plain and steered respectively}
+{\small
+\begin{tabular*}{\linewidth}{@{}r@{\extracolsep{\fill}}crrr@{}}
+\toprule
+$d$&Grid indices $a$&$\log_2$ rejection bounds&Largest $C_j$ observed&Key saving\\
+\midrule
+128&4,\ 4&$-130.61,\ -134.52$&10\,527,\ 11\,143&15.97\%\\
+256&2,\ 3&$-130.11,\ -131.09$&12\,048,\ 12\,760&12.31\%\\
+512&2,\ 2&$-130.36,\ -130.10$&13\,338,\ 13\,926&12.91\%\\
+\bottomrule
+\end{tabular*}\par}
+\note{Logarithms round the computed upper bounds. Acceptance uses exact integers. Each observed maximum covers five keys and all message columns. The threshold is $16\,384$.}
+
+\subsection{Small cases that can be enumerated}
+At $b=4$, $s=2$, $d=3$, the checker spans all $3^3$ covered mask lists, $2^2$ control inputs and $4^3$ formal initial residues. Among 6\,912 cases, the minimum met the bound in 606. Greedy missed the minimum in 331. The Walsh result agreed with enumeration in every case. The test allows formal residues independently of any generated key.
+
+For the low matrix and $M$ in Section~\ref{sec:correct}, averaging over all $8^4$ high matrices and six coins gives exactly $1/12$ in~\eqref{eq:identity}. A separate enumeration at $q=4$, $d=2$, $n=\ell=s=1$, $f=0$, $\eta=1$ found identical direct and simulated joint laws on 48 triples $(D,M,W)$. That last test concerns key generation alone. The optimizer also passed 136 small exhaustive radius checks.
+\newpage
+\section{Implementation and measurements}\label{sec:bench}
+The reference in Python uses arbitrary-precision integers for the parameter tests and bounded arrays for the illustrated encryption arithmetic. A C++17 kernel performs dense arithmetic modulo $2^{16}$ for the timing study. Encryption costs $O(md+sd+\ell d)$ word operations plus selection. Decryption costs $O(\ell d)$ with field packing linear in $d$ for these widths. A direct key setup uses $O(d\ell^2+\ell^3+md\ell)$ modular operations per full attempt, including a pivot inverse. Actual retries depend on rank, coverage and the optional screen.
+
+\head{Protocol.}We used one logical CPU on an AMD EPYC 7763 under Linux x86-64, GNU C++ 14.2 with \texttt{-O3 -march=native}, Python 3.12.16 and NumPy 2.3.5. Each study used five independent seeded key draws per design and dimension. Greedy and Walsh shared keys, coins and messages. The plain design used separate draws. Each key and mode ran 30 warm-ups and 200 measured trials. Order rotated across key sets. A monotonic clock measured encryption including packing and decryption including unpacking. Times exclude randomness generation, key generation, preprocessing, allocation of work buffers and caller overhead. Measurements use public synthetic inputs.
+
+\tabtitle{Table 3\quad Native kernel times in microseconds}
+{\small
+\begin{tabular*}{\linewidth}{@{}ll@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Uniform certificate}&\multicolumn{3}{c}{Screened certificate}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+$d$&Selector&Enc.&Dec.&Pair / p95&Enc.&Dec.&Pair / p95\\
+\midrule
+128&Plain &1.59&0.61&2.27 / 2.56&1.46&0.59&2.05 / 2.33\\
+&Greedy&2.07&0.61&2.68 / 4.37&1.66&0.59&2.26 / 2.52\\
+&Walsh&4.47&0.61&5.08 / 7.00&4.25&0.59&4.85 / 6.60\\
+\addlinespace[3pt]
+256&Plain&10.22&1.63&11.85 / 13.11&6.08&1.63&7.71 / 9.95\\
+&Greedy&8.29&1.63&9.92 / 12.03&5.68&1.62&7.30 / 8.79\\
+&Walsh&13.45&1.63&15.08 / 19.84&11.10&1.64&12.74 / 17.90\\
+\addlinespace[3pt]
+512&Plain&89.50&5.63&95.20 / 173.09&36.17&5.57&41.86 / 64.44\\
+&Greedy&74.21&5.64&80.22 / 137.87&37.77&5.57&43.33 / 66.64\\
+&Walsh&76.71&5.64&82.52 / 159.39&48.47&5.61&54.10 / 76.79\\
+\bottomrule
+\end{tabular*}\par}
+\note{Enc. and Dec. are medians. Pair / p95 reports the median and 95th percentile of the per-trial sum over 1\,000 observations using the inverse empirical CDF. Medians need not add. The two studies ran separately.}
+
+\head{Reproduction.}All 18\,000 measured pairs decoded correctly across 60 generated keys. A separate NumPy calculation regenerated every measured ciphertext from the same samplers. All 90 batches of 200 packed ciphertexts matched their native SHA-256 digests. The replay verified the numerator and congruence in~\eqref{eq:noise} for every trial. The two paths share input generation. A separate script also compares all numerical rows of Tables 1--3 to the recorded results.
+
+\head{Interpretation.}At $d=512$ with screening, the median pair took $43.331$ microseconds for greedy steering and $41.858$ for plain rounding. The smaller key did not yield lower latency there. At $d=256$ the order reversed. Walsh reduced mean score from $9638.9$ to $9467.9$ at the largest screened point but increased median cost. We draw no statistical significance or platform-independent speed claim from five key sets.
+
+\newpage
+\section{Security interpretation and research priorities}
+\subsection{How much work remains in the assumption?}
+For the screened steered point at $d=512$, the message has 128 bits. The LWE problem in Section~\ref{sec:law} has dimension 384, modulus $65\,536$, $2\,008$ samples, uniform secret and $\cbd_2$ error. Its reduction factor $2\ell/\alpha$ is about $1\,005$. Substituting Table 1 into~\eqref{eq:cpa} with screening yields the illustrative bound
+\[
+            \mathrm{Adv}_{\rm CPA}
+     \ \le\ 1\,005\,\eps+2^{-128}+2^{-129}.
+\]
+The experiments give no estimate of $\eps$. Neither the 128-bit message nor the choice $\lambda=128$ establishes a 128-bit security level. The plain screened point at the same dimension uses $2\,231$ samples. Even the controlled comparison varies the sample count and the reduction factor. The measurements compare certification costs, without establishing security equivalence.
+
+The distinction between unstructured and structured lattice problems matters when reading recent assessments \cite{cirg}. RSAM uses dense, unstructured matrices. Lin and Vasudevan \cite{lin} give asymptotic subexponential algorithms for bounded errors in a prime-modulus regime. Related work \cite{fan} analyzes superlattice sampling in specified regimes. These results motivate scrutiny of small errors. A claim about a prime modulus or a different error law cannot by itself settle the parameters above. An independent review should evaluate the actual sample counts and joint public distribution, and document uncertainty in both classical and quantum resource estimates.
+
+\subsection{What would change the design decision?}
+\head{A stronger baseline.}The screen substantially improves the ordinary method. At $d=512$ it already achieves a 704-byte ciphertext, matching the steered result. Under the matched screens, the gain from steering is 228\,352 public-key bytes. The next comparison should optimize the screen threshold, allowed radii and tilts jointly, including non-box coin distributions. The biased-coin identity in Section~\ref{sec:shift} gives a test for such alternatives.
+
+\head{A different security target.}Any deployable key-establishment design would need its own chosen-ciphertext analysis. A public linear shift survives changes to the selector and to the error budget. Adjusting these parameters alone cannot resolve the problem demonstrated in Section~\ref{sec:correct}. Signing, authentication and compatibility with RSA certificates are separate requirements. Existing RSA keys and ciphertexts have no interpretation under this algorithm.
+
+\head{A realistic implementation.}Even the smallest screened steered key in Table 1 occupies 61\,952 packed bytes. The largest uses about 1.47 MiB to encrypt a 16-byte message. A practical study must include entropy generation, memory traffic, encoding, constant-time processing and leakage assessment. The present code has variable-time paths and uses synthetic benchmark randomness. It must not process real secrets.
+
+\head{Conclusion.}The most transferable result is the exact identity for hiding a subgroup of translations while adapting representatives to low bits. The measurements support a narrower engineering conclusion. Under the specified screens, steering reduces the number of public rows at a fixed width, with a latency cost that depends on the dimension.
+\newpage
+\section*{References}
+\pdfbookmark[1]{References and research record}{refs}
+\begingroup
+\renewcommand{\section}[2]{}%
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{reg}
+O. Regev. On lattices, learning with errors, random linear codes, and cryptography.
+\emph{Journal of the ACM} 56(6), 2009.
+\urlref{https://doi.org/10.1145/1568318.1568324}{doi:10.1145/1568318.1568324}.
+\bibitem{decade}
+C. Peikert. A decade of lattice cryptography.
+\emph{Foundations and Trends in Theoretical Computer Science}, 2016.
+\urlref{https://eprint.iacr.org/2015/939}{IACR ePrint 2015/939}.
+\bibitem{pvw}
+C. Peikert, V. Vaikuntanathan and B. Waters. A framework for efficient and composable oblivious transfer.
+\emph{CRYPTO 2008}.
+\urlref{https://doi.org/10.1007/978-3-540-85174-5_31}{doi:10.1007/978-3-540-85174-5\_31}.
+\bibitem{acps}
+B. Applebaum, D. Cash, C. Peikert and A. Sahai. Fast cryptographic primitives and circular-secure encryption based on hard learning problems.
+\emph{CRYPTO 2009}.
+\urlref{https://doi.org/10.1007/978-3-642-03356-8_35}{doi:10.1007/978-3-642-03356-8\_35}.
+\bibitem{lizard}
+J. H. Cheon, D. Kim, J. Lee and Y. Song. Lizard: Cut off the Tail! Practical Post-Quantum Public-Key Encryption from LWE and LWR.
+\urlref{https://eprint.iacr.org/2016/1126}{IACR ePrint 2016/1126}.
+\bibitem{lwq}
+S. Lyu, L. Liu and C. Ling. Learning With Quantization: A Ciphertext Efficient Lattice Problem with Tight Security Reduction from LWE.
+\urlref{https://eprint.iacr.org/2024/714}{IACR ePrint 2024/714}.
+\bibitem{ms}
+D. Micciancio and M. Schultz. Error correction and ciphertext quantization in lattice cryptography.
+\urlref{https://eprint.iacr.org/2023/525}{IACR ePrint 2023/525}.
+\bibitem{walsh}
+I. Bouyukliev, S. Bouyuklieva, T. Maruta and P. Piperkov. Characteristic vector and weight distribution of a linear code.
+\urlref{https://arxiv.org/abs/1809.07090}{arXiv:1809.07090}.
+\bibitem{failure}
+C. Majenz and F. Sisinni. Provable security against decryption failure attacks from LWE.
+\urlref{https://eprint.iacr.org/2024/835}{IACR ePrint 2024/835}.
+\bibitem{pass}
+R. Pass and A. Shelat. \emph{A Course in Cryptography}. Cornell University, lecture notes, 2010 edition. Section on public-key encryption.
+\urlref{https://www.cs.cornell.edu/Courses/cs4830/2010fa/lecnotes.pdf}{Course text}.
+\bibitem{cirg}
+Cryptography Incident Review Group. Initial assessment of Anthropic's findings on lattice cryptography. 30 November 2026.
+\urlref{https://cirg.org/statements/1/}{Statement 1}.
+\bibitem{lin}
+H. Lin and P. N. Vasudevan. Provably subexponential algorithms for bounded-error LWE with few samples.
+\urlref{https://arxiv.org/abs/2610.13043}{arXiv:2610.13043}.
+\bibitem{fan}
+L. Fan, C. Shao, H. Li and D. Wang. Subexponential algorithms for LWE via rejection sampling on superlattices.
+\urlref{https://eprint.iacr.org/2026/2640}{IACR ePrint 2026/2640}.
+\end{thebibliography}
+\endgroup
+
+\section*{Research record}
+\head{Materials.}The companion archive contains the manuscript source, Python reference, C++ kernel, test vector, parameter checks, raw timing logs and a replay program. Run \texttt{python lab/verify.py} and \texttt{python lab/audit.py} from its root with assertions enabled. The instructions specify versions, seeds and measurement controls. The file \texttt{results/summary.csv} records the numerical comparison. Test vectors include the one-byte example on page 5.
+
+\head{Version history.}Version 0.2 is a separate research construction. It shares the RSAM project name with the earlier migration experiment. It does not import RSA or another public-key encryption implementation, and it introduces no compatible key format.
+
+\head{Contribution and disclosure.}Mahdi Hazrati set the project goal and name. OpenAI ChatGPT assisted with literature research, construction design, derivations, code, experiments and writing. The proposed byline, technical arguments, originality and venue-specific disclosures require author review before submission. This draft has not undergone independent peer review or a security audit.
+\end{document}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the research draft when using the paper, experiments or source code."
+title: "RSAM research software and reproducibility package"
+type: software
+authors:
+  - family-names: Hazrati
+    given-names: Mahdi
+    website: "https://mahdi.is-a.dev/"
+version: "0.2"
+url: "https://mahdi.is-a.dev/RSAM/"
+repository-code: "https://github.com/Mahdi-Hazrati/RSAM"
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Hazrati
+      given-names: Mahdi
+  title: "RSAM: Antipodal residue steering for rounded public-key encryption"
+  year: 2026
+  month: 12
+  version: "0.2"
+  notes: "Research draft dated 14 December 2026. Independent review pending."
+  url: "https://mahdi.is-a.dev/RSAM/"
